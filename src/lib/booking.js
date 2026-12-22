@@ -1,12 +1,11 @@
-// Booking logic with no DOM or React: dates, validation, deep links and the live availability API.
+// Booking logic with no DOM or React: dates, validation, deep links and room rates.
 import { SITE, PROPERTY_SLUGS } from './data.js';
+import { ROOMS } from './rooms.js';
 
 const TZ = 'Australia/Sydney';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 export const MAX_GUESTS = 8;
-// Same-origin path; the dev server proxies it, production needs a rewrite (see README). Override with VITE_API_BASE.
-const API_BASE = import.meta.env?.VITE_API_BASE ?? '';
 
 /** Today's date in Sydney as YYYY-MM-DD, whatever the visitor's own timezone. */
 export function todayInSydney(now = new Date()) {
@@ -72,48 +71,12 @@ export const formatAUD = (cents) => {
   return (c % 100 ? AUD_CENTS : AUD_WHOLE).format(c / 100);
 };
 
-const ENTITIES = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': '’', '&lt;': '<', '&gt;': '>' };
-const toText = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, (e) => ENTITIES[e] ?? ' ').replace(/\s+/g, ' ').trim();
-
-/** Bullet points from the booking engine's room description HTML, as plain text (rendered escaped). */
-export function descriptionBullets(html = '', max = 3) {
-  const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => toText(m[1])).filter(Boolean);
-  return items.slice(0, max);
-}
-
-// Some room names come through in capitals ("SINGLE BEDROOM WITH HARBOUR VIEW").
-const tidyName = (name) => (name === name.toUpperCase() ? name.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : name).trim();
-
-/** Mirrors azzurrohotels.com: only bookable rooms that have a rate, cheapest first. */
-export function normalizeAvailability(data) {
-  const rates = data?.rates ?? {};
-  return (data?.rooms ?? [])
-    .filter((r) => r.roomsAvailable > 0 && rates[r.roomTypeID])
-    .map((r) => {
-      const rate = rates[r.roomTypeID];
-      return {
-        id: r.roomTypeID,
-        name: tidyName(r.name),
-        isPrivate: Boolean(r.isPrivate),
-        maxGuests: r.maxGuests,
-        left: r.roomsAvailable,
-        image: r.images?.[0] ?? null,
-        bullets: descriptionBullets(r.descriptionHtml),
-        perNight: rate.avgPerNight,
-        total: rate.totalAud,
-        wasPerNight: rate.originalAvgPerNight > rate.avgPerNight ? rate.originalAvgPerNight : null,
-        plan: rate.ratePlanName || null,
-      };
-    })
-    .sort((a, b) => a.perNight - b.perNight);
-}
-
-/** Live rooms and rates for one property. Throws on network or HTTP errors. */
-export async function fetchAvailability(slug, { checkIn, checkOut, guests }, { signal, fetchImpl = fetch } = {}) {
-  const qs = new URLSearchParams({ slug, checkIn, checkOut, guests: String(guests) });
-  const res = await fetchImpl(`${API_BASE}/api/campaign/availability?${qs}`, { signal, headers: { Accept: 'application/json' } });
-  if (!res.ok) throw new Error(`Availability request failed (${res.status})`);
-  return normalizeAvailability(await res.json());
+// ponytail: fixed snapshot instead of the live availability API (GitHub Pages can't proxy it, and it has no CORS).
+// Every room shows for any dates; the real availability and final price are on azzurrohotels.com before payment.
+/** Rooms and rates for one property, cheapest first, with the stay total for these dates. */
+export function roomsFor(slug, { checkIn, checkOut }) {
+  const nights = nightsBetween(checkIn, checkOut);
+  return (ROOMS[slug] ?? []).map((room) => ({ ...room, total: room.perNight * nights }));
 }
 
 const DAY = new Intl.DateTimeFormat('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });

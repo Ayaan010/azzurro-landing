@@ -1,38 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { PROPERTY_SLUGS } from './data.js';
-import { fetchAvailability } from './booking.js';
-
-const TIMEOUT_MS = 15_000;
+import { roomsFor } from './booking.js';
 
 /**
- * Live availability for a search ({ property: slug | 'any', checkIn, checkOut, guests }).
- * Returns { status: idle | loading | ready | error, groups: [{ slug, rooms, error }], retry }.
- * A property that fails is reported on its own group; status is 'error' only when all fail.
+ * Rooms for a search ({ property: slug | 'any', checkIn, checkOut, guests }), from the hard-coded rates in rooms.js.
+ * Returns { status: idle | ready, groups: [{ slug, rooms }] }.
  */
 export function useAvailability(query) {
-  const [state, setState] = useState({ status: 'idle', groups: [] });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!query) return undefined;
-    let current = true;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  return useMemo(() => {
+    if (!query) return { status: 'idle', groups: [] };
     const slugs = query.property === 'any' ? PROPERTY_SLUGS : [query.property];
-    setState({ status: 'loading', groups: [] });
-
-    Promise.allSettled(slugs.map((slug) => fetchAvailability(slug, query, { signal: ctrl.signal }))).then((results) => {
-      if (!current) return; // a newer search replaced this one
-      const groups = results.map((r, i) => ({ slug: slugs[i], rooms: r.status === 'fulfilled' ? r.value : [], error: r.status === 'rejected' }));
-      setState({ status: groups.every((g) => g.error) ? 'error' : 'ready', groups });
-    });
-
-    return () => {
-      current = false;
-      clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [query, attempt]);
-
-  return { ...state, retry: () => setAttempt((n) => n + 1) };
+    return { status: 'ready', groups: slugs.map((slug) => ({ slug, rooms: roomsFor(slug, query) })) };
+  }, [query]);
 }

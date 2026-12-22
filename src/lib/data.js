@@ -147,7 +147,7 @@ export const HERO_SLIDES = [
     tab: 'All locations',
     title: 'Azzurro',
     kicker: 'Three Sydney locations',
-    text: 'Curtained pods, female-only rooms and private rooms in Potts Point, Surry Hills and Pyrmont. Live prices, taxes included.',
+    text: 'Curtained pods, female-only rooms and private rooms in Potts Point, Surry Hills and Pyrmont. Prices include taxes.',
     alt: 'Sydney Harbour Bridge at dusk, seen through a window beside a rattan mirror',
   },
   {

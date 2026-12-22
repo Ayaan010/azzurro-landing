@@ -123,7 +123,6 @@ export default function App() {
             query={query}
             availability={availability}
             utm={utm}
-            onSearchProperty={searchProperty}
             onEdit={editSearch}
           />
         )}

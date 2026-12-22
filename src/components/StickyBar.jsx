@@ -20,7 +20,7 @@ export function StickyBar({ formRef }) {
         <strong>
           ★ {RATING.score} on {RATING.source}
         </strong>
-        <span>Live prices, taxes included</span>
+        <span>Prices include taxes</span>
       </p>
       <a className="btn btn--cta btn--sm" href="#book">
         Check availability <Icon name="arrow" size={18} />

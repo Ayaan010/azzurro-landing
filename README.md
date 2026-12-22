@@ -1,34 +1,30 @@
 # Azzurro Hotels: booking landing page
 
-A React landing page that sends visitors into the existing Azzurro booking flow on azzurrohotels.com. It shows live rooms and prices from Azzurro's own availability API. It never takes payment and never pretends to confirm a booking.
+A React landing page that sends visitors into the existing Azzurro booking flow on azzurrohotels.com. It shows room types and nightly rates from a hard-coded snapshot (`src/lib/rooms.js`). It never takes payment and never pretends to confirm a booking.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173 (proxies the availability API)
-npm test          # booking logic: dates, validation, deep links, API parsing
+npm run dev       # http://localhost:5173
+npm test          # booking logic: dates, validation, deep links, room rates
 npm run build     # client build + server prerender into dist/
-npm run preview   # serve dist/ with the API proxy
+npm run preview   # serve dist/
 npm run images    # regenerate public/img/ from assets-src/ (only after changing photos)
 ```
 
 ## How booking works
 
 1. The visitor picks a location (or all three), dates and guests.
-2. The page calls `GET /api/campaign/availability?slug=&checkIn=&checkOut=&guests=`. This is the same endpoint azzurrohotels.com uses. It shows the bookable room types for those dates, cheapest first, with the real nightly rate, the stay total, any discounted "was" price and the number of beds or rooms left.
+2. The page lists each location's room types from `src/lib/rooms.js`, cheapest first, with the nightly rate, the stay total (rate × nights) and the discounted "was" price. The rates are a snapshot of Azzurro's availability API (22 Dec 2026, for 13 Jan 2027), so they don't change with dates and show no "rooms left". The page says the exact price and availability are confirmed on azzurrohotels.com.
 3. "Book this pod" opens `https://www.azzurrohotels.com/properties/{slug}?checkIn=&checkOut=&guests=` with the dates filled in. The guest picks the room and pays on Azzurro's checkout, which is Cloudbeds-backed.
 4. The visitor's own `utm_*` parameters are passed through to the booking site. Without them, the link is tagged `utm_source=landing`.
-5. If the API fails, the page says so, offers a retry, and links to the same dates on azzurrohotels.com. The booking path never dead-ends.
 
 Searches are kept in the URL (`?property=&checkIn=&checkOut=&guests=`). An ad or shared link with dates in it runs the search on arrival.
 
 ## Deploying
 
-The availability API sends no CORS headers, so the browser must call it on the page's own origin:
-
-- **Hosted on azzurrohotels.com** (for example under `/stay`): nothing to do.
-- **Hosted elsewhere:** rewrite `/api/campaign/*` to `https://www.azzurrohotels.com/api/campaign/*`. `public/_redirects` already does this on Netlify; on other hosts, add the equivalent rule. Or set `VITE_API_BASE` to a proxy URL at build time.
+Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/pages.yml`, served from `/<repo>/` via `BASE_PATH`). The site is fully static; there is no API to proxy. To update prices, edit `src/lib/rooms.js` (AUD cents, taxes included).
 
 `public/_headers` caches hashed `/assets/*` for a year and `/img/*` for 30 days (Netlify syntax).
 
@@ -37,9 +33,10 @@ The availability API sends no CORS headers, so the browser must call it on the p
 ```
 src/
   lib/data.js            every business fact on the page (verified from azzurrohotels.com, 22 Dec 2026)
-  lib/booking.js         pure logic: Sydney dates, validation, deep links, API client + normaliser
+  lib/booking.js         pure logic: Sydney dates, validation, deep links, room rates for a stay
   lib/booking.test.js    node:test checks for the above
-  lib/useAvailability.js React hook: parallel fetches, abort, timeout, per-property errors, retry
+  lib/rooms.js           hard-coded room types and nightly rates per property
+  lib/useAvailability.js React hook: rooms for a search, grouped by property
   lib/motion.js          all GSAP / ScrollTrigger / SplitText animation (lazy chunk)
   lib/loadMotion.js      loads motion.js only when prefers-reduced-motion allows it
   components/            one component per section
@@ -60,9 +57,8 @@ scripts/prerender.mjs    writes the server-rendered HTML into dist/index.html
 - GSAP (about 48 KB) loads after the page is interactive, and never loads for reduced-motion users.
 - Three.js (about 135 KB) draws the hero slider's curtain transitions. It loads after `load` and idle, only when motion is allowed, Save-Data is off, the connection isn't 2G and the device has at least 4 cores and 4 GB. Pixel ratio is capped (1.5 desktop, 1.25 touch), drawing pauses when the hero is off screen, and if the WebGL context is lost the DOM slider underneath takes over (crossfade with a CSS slow zoom).
 - Images are WebP in 480, 800, 1200, 1600 and 1920 widths with `srcset`/`sizes` and intrinsic width and height. Everything below the fold is lazy, and the hero is preloaded on desktop.
-- Live "from" prices for each location load only when that section approaches the viewport.
 
 ## Before launch
 
-- Re-check the figures in `src/lib/data.js`, especially the Google ratings (4.7 overall; 4.8 / 4.7 / 4.8 per property with 127+ / 212+ / 156+ reviews) and the three review quotes. They are exact sentences from Google reviews shown on azzurrohotels.com on 22 Dec 2026. Azzurro's own pages disagree on some numbers (Wi-Fi speed, "from" price), so the page avoids those numbers and uses live prices instead.
+- Re-check the figures in `src/lib/data.js`, especially the Google ratings (4.7 overall; 4.8 / 4.7 / 4.8 per property with 127+ / 212+ / 156+ reviews) and the three review quotes. They are exact sentences from Google reviews shown on azzurrohotels.com on 22 Dec 2026. Azzurro's own pages disagree on some numbers (Wi-Fi speed, "from" price), so the page avoids those numbers and uses the room rates in `src/lib/rooms.js` instead. Re-check those rates too.
 - The photos in `assets-src/` are Azzurro's own site images, used as placeholders. Swap in final photography and run `npm run images`.

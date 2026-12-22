@@ -4,7 +4,7 @@ import { Icon } from './Icon.jsx';
 
 const Pleats = () => Array.from({ length: 8 }, (_, i) => <i key={i} />);
 
-// Closing call to action. Each location runs the live price search directly.
+// Closing call to action. Each location runs the price search directly.
 // With motion allowed, lib/motion.js draws the curtains open as the section scrolls in.
 export function FinalCta({ onPick }) {
   return (
@@ -24,7 +24,7 @@ export function FinalCta({ onPick }) {
         <h2 id="final-title" className="final__title">
           Ready to book your <em>Sydney stay?</em>
         </h2>
-        <p className="final__lede">Pick a location to see live prices for your dates. Taxes are always included.</p>
+        <p className="final__lede">Pick a location to see prices for your dates. Taxes are always included.</p>
         <ul className="final__places">
           {PROPERTIES.map((p) => (
             <li key={p.slug}>

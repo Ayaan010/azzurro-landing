@@ -72,7 +72,7 @@ export function BookingForm({ values, errors, today, onChange, onSubmit, formRef
         </select>
       </Field>
       <button className="btn btn--cta booking__submit" type="submit">
-        See live prices <Icon name="arrow" />
+        See prices <Icon name="arrow" />
       </button>
     </form>
   );

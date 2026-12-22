@@ -1009,12 +1009,6 @@ em {
   height: 1px;
   background: currentColor;
 }
-.room__left {
-  margin-top: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--cta-dark);
-}
 .room__price {
   grid-column: 1 / -1;
   display: grid;
@@ -1073,37 +1067,6 @@ em {
   }
   .room__night {
     justify-content: flex-end;
-  }
-}
-
-.room--skeleton .sk {
-  border-radius: 8px;
-  background: var(--paper-2);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-.sk--line {
-  height: 14px;
-  width: 60%;
-  margin: 6px 0;
-}
-.sk--title {
-  height: 22px;
-  width: 85%;
-  margin: 10px 0;
-}
-.sk--price {
-  height: 34px;
-  width: 120px;
-}
-.sk--btn {
-  height: 52px;
-  width: 100%;
-  margin-top: 12px;
-  border-radius: 999px !important;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
   }
 }
 
