@@ -49,7 +49,7 @@ scripts/prerender.mjs    writes the server-rendered HTML into dist/index.html
 
 ## Performance
 
-- The opening curtain is plain CSS inlined in `index.html`. It starts on the first painted frame, plays once per visit (sessionStorage) and is skipped for reduced motion. It never waits for JavaScript.
+- The opening curtain is plain CSS inlined in `index.html`. It starts on the first painted frame, plays on every open and refresh (not when coming Back to the page) and is skipped for reduced motion. It never waits for JavaScript. A refresh starts from the top (`history.scrollRestoration` is set to manual for that load only), so it looks like a fresh visit.
 
 - The page is prerendered, so text, form and hero photo paint before JavaScript arrives, and React hydrates afterwards.
 - Critical JavaScript is about 81 KB gzipped (React and the app).

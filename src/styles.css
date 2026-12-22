@@ -1730,67 +1730,43 @@ html:has(.header:not(.is-hidden)) .results__bar {
   }
 }
 
-/* Final call to action */
+/* Final call to action: locations on the left, the pointed-at location's photo on the right */
 
 .final {
-  position: relative;
-  overflow: hidden;
+  padding-block: var(--section);
   color: var(--paper);
   background: var(--night);
 }
-.final__stage {
-  position: absolute;
-  inset: 0;
-}
-.final__stage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 55%;
-}
-.final__scrim {
-  position: absolute;
-  inset: 0;
-  background: rgba(8, 17, 31, 0.58);
-}
-/* Curtains are open (out of the way) unless motion.js takes them over. */
-.final__curtain {
-  visibility: hidden;
-}
-.final__content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: min(100svh, 920px);
-  padding-block: var(--section);
+.final__grid {
+  display: grid;
+  gap: 48px;
 }
 .final .eyebrow {
-  color: rgba(246, 241, 233, 0.86);
+  color: rgba(246, 241, 233, 0.8);
 }
 .final__title {
   max-width: 12ch;
   margin-top: 18px;
-  font-size: clamp(52px, 8vw, 132px);
+  font-size: clamp(50px, 7vw, 116px);
   line-height: 0.92;
 }
 .final__title em {
   color: #a9c2ff;
 }
 .final__lede {
-  max-width: 46ch;
-  margin-top: 24px;
-  font-size: clamp(17px, 1.4vw, 20px);
-  color: rgba(246, 241, 233, 0.9);
+  max-width: 44ch;
+  margin-top: 22px;
+  font-size: clamp(17px, 1.35vw, 19px);
+  color: rgba(246, 241, 233, 0.86);
 }
+
 .final__places {
-  margin-top: clamp(36px, 5vw, 64px);
+  margin-top: clamp(32px, 4vw, 52px);
   border-top: 1px solid var(--line-light);
 }
 .final__places li {
   --rule: 1;
   position: relative;
-  border-bottom: 1px solid transparent;
 }
 .final__places li::after {
   content: '';
@@ -1802,75 +1778,192 @@ html:has(.header:not(.is-hidden)) .results__bar {
   transform-origin: left;
 }
 .final__places button {
-  display: flex;
-  align-items: baseline;
-  gap: 8px 20px;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
   width: 100%;
-  padding: 20px 0;
+  padding: 18px 0;
   border: 0;
   background: none;
   color: inherit;
   text-align: left;
 }
+.final__num {
+  align-self: start;
+  padding-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(246, 241, 233, 0.55);
+  transition: color 0.3s;
+}
+.final__thumb {
+  width: 64px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(246, 241, 233, 0.08);
+}
+.final__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.final__name {
+  display: grid;
+  gap: 2px;
+}
 .final__place {
   font-family: var(--serif);
-  font-size: clamp(34px, 4.4vw, 64px);
+  font-size: clamp(30px, 3.4vw, 52px);
   line-height: 1;
   transition: transform 0.6s var(--ease);
 }
 .final__area {
-  font-size: 15px;
+  font-size: 14px;
+  color: rgba(246, 241, 233, 0.66);
+}
+.final__from {
+  grid-column: 3;
+  font-size: 14px;
   color: rgba(246, 241, 233, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+.final__from strong {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--paper);
 }
 .final__places svg {
-  align-self: center;
-  margin-left: auto;
+  grid-column: 4;
+  grid-row: 1 / span 2;
   transition: transform 0.6s var(--ease);
 }
 .final__places button:hover .final__place,
 .final__places button:focus-visible .final__place {
-  transform: translateX(14px);
+  transform: translateX(10px);
+}
+.final__places button.is-active .final__num,
+.final__places button:hover .final__num {
+  color: #a9c2ff;
 }
 .final__places button:hover svg,
 .final__places button:focus-visible svg {
-  transform: translateX(-6px) rotate(-45deg);
+  transform: rotate(-45deg);
+}
+
+.final__trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 28px;
+  font-size: 15px;
+  color: rgba(246, 241, 233, 0.82);
+}
+.final__trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.final__trust li + li::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: rgba(246, 241, 233, 0.4);
+}
+.final__trust svg {
+  color: #ffc861;
+  fill: currentColor;
 }
 .final__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin-top: 36px;
+  margin-top: 28px;
+}
+
+/* The photo panel only shows where there's room for it; phones get a thumbnail per row instead. */
+.final__media {
+  display: none;
 }
 @media (min-width: 1000px) {
-  .final__content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'eyebrow eyebrow'
-      'title places'
-      'lede places'
-      'actions places';
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: 7vw;
-    align-content: center;
+  .final__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(48px, 6vw, 112px);
   }
-  .final .eyebrow {
-    grid-area: eyebrow;
+  .final__places button {
+    grid-template-columns: 36px minmax(0, 1fr) auto auto;
+    gap: 4px 24px;
+    padding: 22px 0;
   }
-  .final__title {
-    grid-area: title;
+  .final__thumb {
+    display: none;
   }
-  .final__lede {
-    grid-area: lede;
+  .final__name {
+    grid-column: 2;
   }
-  .final__actions {
-    grid-area: actions;
-    align-self: start;
+  .final__from {
+    grid-column: 3;
+    text-align: right;
   }
-  .final__places {
-    grid-area: places;
-    align-self: end;
-    margin-top: 0;
+  .final__from span {
+    display: block;
+  }
+  .final__places svg {
+    grid-column: 4;
+    grid-row: auto;
+  }
+  .final__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    max-height: 82svh;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: rgba(246, 241, 233, 0.06);
+  }
+  /* The new photo wipes down over the old one; the old one only drops away once it's covered. */
+  .final__photo {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0s 0.9s;
+  }
+  .final__photo.is-active {
+    z-index: 1;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.9s var(--ease);
+  }
+  .final__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.14);
+    transition: transform 1.6s var(--ease);
+  }
+  .final__photo.is-active img {
+    transform: scale(1);
+  }
+  .final__caption {
+    position: absolute;
+    inset: auto 16px 16px;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .final__caption span {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(8, 17, 31, 0.66);
+    font-size: 13.5px;
+    font-weight: 600;
+    animation: tick 0.6s var(--ease);
   }
 }
 

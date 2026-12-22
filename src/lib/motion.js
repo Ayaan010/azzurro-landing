@@ -10,8 +10,8 @@ export { gsap };
 
 // Only plays if the app started while the inline head script still holds the hero hidden ("intro").
 // On slow connections that script has already shown everything, so the entrance is skipped.
-// With the opening curtain (first visit), the headline rises as the curtains part; on later visits
-// the photo itself opens from the centre instead.
+// With the opening curtain (every open and refresh), the headline rises as the curtains part; when someone
+// comes Back to the page, the photo itself opens from the centre instead.
 function heroEntrance() {
   const root = document.documentElement;
   if (!root.classList.contains('intro')) return;
@@ -156,16 +156,16 @@ function reviews() {
   });
 }
 
-// Closing section: the same pleated curtains as the opening part with the scroll (scrubbed, so scrolling back
-// closes them again), the photo settles, then the heading, copy and location rows arrive.
+// Closing section: the photo panel opens with the scroll, then the heading, copy and location rows arrive.
 function finalCta() {
   const section = document.querySelector('.final');
   if (!section) return;
-  const scrub = { trigger: section, start: 'top 90%', end: 'top 15%', scrub: 0.8 };
-  gsap.set('.final__curtain', { visibility: 'visible' });
-  gsap.to('.final .curtain__panel--left', { keyframes: { scaleX: [1, 0.14, 0.14], skewX: [0, 4, 0], xPercent: [0, 0, -101] }, ease: 'none', scrollTrigger: scrub });
-  gsap.to('.final .curtain__panel--right', { keyframes: { scaleX: [1, 0.14, 0.14], skewX: [0, -4, 0], xPercent: [0, 0, 101] }, ease: 'none', scrollTrigger: { ...scrub } });
-  gsap.fromTo('.final__stage img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  // The photo panel opens out from a smaller frame as the section scrolls up.
+  gsap.fromTo(
+    '.final__media',
+    { clipPath: 'inset(10% 12% 10% 12% round 18px)' },
+    { clipPath: 'inset(0% 0% 0% 0% round 18px)', ease: 'none', scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 20%', scrub: 0.8 } },
+  );
 
   if (section.getBoundingClientRect().top < window.innerHeight) return; // already on screen: leave the copy still
 
@@ -173,12 +173,13 @@ function finalCta() {
   const rows = gsap.utils.toArray('.final__places li');
   gsap.set(rows, { '--rule': 0 });
   gsap
-    .timeline({ scrollTrigger: { trigger: section, start: 'top 30%', once: true } })
+    .timeline({ scrollTrigger: { trigger: section, start: 'top 60%', once: true } })
     .from('.final .eyebrow', { autoAlpha: 0, y: 16, duration: 0.6, ease: 'power3.out' })
     .from(title.words, { yPercent: 115, duration: 1.1, stagger: 0.07, ease: 'expo.out' }, 0.05)
-    .from('.final__lede, .final__actions', { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.35)
-    .to(rows, { '--rule': 1, duration: 0.9, stagger: 0.12, ease: 'power3.inOut' }, 0.3)
-    .from('.final__places button', { autoAlpha: 0, x: -30, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, 0.45);
+    .from('.final__lede', { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out' }, 0.35)
+    .to(rows, { '--rule': 1, duration: 0.9, stagger: 0.12, ease: 'power3.inOut' }, 0.35)
+    .from('.final__places button', { autoAlpha: 0, x: -30, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, 0.5)
+    .from('.final__trust, .final__actions', { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.8);
 }
 
 // Desktop: each property photo moves slightly slower than the page.
