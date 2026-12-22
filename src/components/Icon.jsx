@@ -19,6 +19,8 @@ const PATHS = {
   pause: 'M9 5v14M15 5v14',
   play: 'M8 5l11 7-11 7z',
   close: 'M6 6l12 12M18 6 6 18',
+  minus: 'M5 12h14',
+  plus: 'M12 5v14M5 12h14',
 };
 
 export function Icon({ name, size = 20, ...rest }) {

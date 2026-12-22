@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { todayInSydney, searchFromParams, validateSearch, attribution, addDays } from './lib/booking.js';
-import { useAvailability } from './lib/useAvailability.js';
 import { loadMotion } from './lib/loadMotion.js';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
@@ -32,7 +31,6 @@ export default function App() {
   const [query, setQuery] = useState(null);
   const [today, setToday] = useState('');
   const [utm, setUtm] = useState([]);
-  const availability = useAvailability(query);
   const formRef = useRef(null);
   const resultsRef = useRef(null);
   const scrollOnResults = useRef(false);
@@ -64,7 +62,7 @@ export default function App() {
   }, []);
 
   const runSearch = useCallback(
-    (next) => {
+    (next, { scroll = true } = {}) => {
       const errs = validateSearch(next, today || todayInSydney());
       setValues(next);
       setErrors(errs);
@@ -73,7 +71,7 @@ export default function App() {
         formRef.current?.querySelector(`[name="${firstInvalid}"]`)?.focus();
         return;
       }
-      scrollOnResults.current = true;
+      scrollOnResults.current = scroll;
       setQuery({ ...next });
       syncUrl(next);
     },
@@ -100,6 +98,8 @@ export default function App() {
   };
 
   const searchProperty = (slug) => runSearch({ ...values, property: slug });
+  // Nights or guests changed inside the results: search again without moving the page.
+  const changeStay = (changes) => runSearch({ ...query, ...changes }, { scroll: false });
   const editSearch = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     formRef.current?.querySelector('select, input')?.focus({ preventScroll: true });
@@ -119,10 +119,11 @@ export default function App() {
         <Ticker />
         {query && (
           <Results
+            key={query.property /* a new location search starts on its own tab */}
             ref={resultsRef}
             query={query}
-            availability={availability}
             utm={utm}
+            onChangeStay={changeStay}
             onEdit={editSearch}
           />
         )}
