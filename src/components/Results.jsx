@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PROPERTIES, propertyBySlug } from '../lib/data.js';
-import { addDays, bookingUrl, formatAUD, formatStay, nightsBetween, MAX_GUESTS } from '../lib/booking.js';
-import { useAvailability } from '../lib/useAvailability.js';
+import { addDays, bookingUrl, formatAUD, formatStay, nightsBetween, roomsFor, MAX_GUESTS } from '../lib/booking.js';
 import { loadMotion } from '../lib/loadMotion.js';
 import { Img } from './Img.jsx';
 import { Icon } from './Icon.jsx';
@@ -136,9 +135,8 @@ function RoomRow({ room, slug, query, utm, nights, guests }) {
 }
 
 export function Results({ ref, query, utm, onChangeStay, onEdit }) {
-  // Every location is loaded so the tabs can compare them; the searched location is the starting tab.
-  const everywhere = useMemo(() => ({ ...query, property: 'any' }), [query]);
-  const { status, groups } = useAvailability(everywhere);
+  // Every location is listed so the tabs can compare them; the searched location is the starting tab.
+  const groups = useMemo(() => PROPERTIES.map((p) => ({ slug: p.slug, rooms: roomsFor(p.slug, query) })), [query]);
   const [place, setPlace] = useState(query.property === 'any' ? 'all' : query.property);
   const [type, setType] = useState('all');
   const [open, setOpen] = useState(() => new Set());
@@ -161,21 +159,18 @@ export function Results({ ref, query, utm, onChangeStay, onEdit }) {
   // Rooms rise in whenever the list changes; "Show more" only needs scroll positions re-measured.
   useEffect(() => {
     loadMotion()
-      .then((m) => m?.revealRooms(status === 'ready' ? list.current : null))
+      .then((m) => m?.revealRooms(list.current))
       .catch(() => {});
-  }, [status, groups, type, place]);
+  }, [groups, type, place]);
   useEffect(() => {
     loadMotion()
       .then((m) => m?.revealRooms(null))
       .catch(() => {});
   }, [open]);
 
-  const summary =
-    status !== 'ready'
-      ? 'Loading rooms…'
-      : count
-        ? `${plural(count, 'room type')} from ${formatAUD(cheapestOf(shown.flatMap((g) => g.visible)))} a night. Exact price and availability are confirmed on azzurrohotels.com.`
-        : 'Nothing matches here. Try another location or room type.';
+  const summary = count
+    ? `${plural(count, 'room type')} from ${formatAUD(cheapestOf(shown.flatMap((g) => g.visible)))} a night. Exact price and availability are confirmed on azzurrohotels.com.`
+    : 'Nothing matches here. Try another location or room type.';
 
   return (
     <section className="results" id="results" ref={ref} aria-labelledby="results-title">
@@ -238,8 +233,7 @@ export function Results({ ref, query, utm, onChangeStay, onEdit }) {
         </p>
 
         <div ref={list}>
-          {status === 'ready' &&
-            shown.map((g) => {
+          {shown.map((g) => {
               const p = propertyBySlug(g.slug);
               const collapsed = shown.length > 1 && !open.has(g.slug) && g.visible.length > PREVIEW;
               const rooms = collapsed ? g.visible.slice(0, PREVIEW) : g.visible;

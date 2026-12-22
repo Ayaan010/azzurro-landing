@@ -16,7 +16,7 @@ npm run images    # regenerate public/img/ from assets-src/ (only after changing
 ## How booking works
 
 1. The visitor picks a location (or all three), dates and guests.
-2. The page lists each location's room types from `src/lib/rooms.js`, cheapest first, with the nightly rate, the stay total (rate × nights) and the discounted "was" price. The rates are a snapshot of Azzurro's availability API (22 Dec 2026, for 13 Jan 2027), so they don't change with dates and show no "rooms left". The page says the exact price and availability are confirmed on azzurrohotels.com.
+2. The page lists each location's room types from `src/lib/rooms.js`, cheapest first, with the nightly rate, the stay total (rate × nights) and the discounted "was" price. The rates are hard-coded (copied from azzurrohotels.com on 22 Dec 2026, for 13 Jan 2027), so they don't change with dates and show no "rooms left". The page says the exact price and availability are confirmed on azzurrohotels.com. The rooms section shows on every visit: the link's dates if it has valid ones, otherwise tonight at every location. In the results, visitors switch location (tabs with each one's "from" price), filter by room type (shared, private, female-only from the room names), change nights and guests in place (totals and the URL update without moving the page), and browse each room's photos (swipe, or move the mouse across; photos after the first load only when someone touches that gallery).
 3. "Book this pod" opens `https://www.azzurrohotels.com/properties/{slug}?checkIn=&checkOut=&guests=` with the dates filled in. The guest picks the room and pays on Azzurro's checkout, which is Cloudbeds-backed.
 4. The visitor's own `utm_*` parameters are passed through to the booking site. Without them, the link is tagged `utm_source=landing`.
 
@@ -24,7 +24,7 @@ Searches are kept in the URL (`?property=&checkIn=&checkOut=&guests=`). An ad or
 
 ## Deploying
 
-Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/pages.yml`, served from `/<repo>/` via `BASE_PATH`). The site is fully static; there is no API to proxy. To update prices, edit `src/lib/rooms.js` (AUD cents, taxes included).
+Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/pages.yml`, served from `/<repo>/` via `BASE_PATH`). The site is fully static, with no API calls. To update prices, edit `src/lib/rooms.js` (AUD cents, taxes included).
 
 `public/_headers` caches hashed `/assets/*` for a year and `/img/*` for 30 days (Netlify syntax).
 
@@ -35,8 +35,7 @@ src/
   lib/data.js            every business fact on the page (verified from azzurrohotels.com, 22 Dec 2026)
   lib/booking.js         pure logic: Sydney dates, validation, deep links, room rates for a stay
   lib/booking.test.js    node:test checks for the above
-  lib/rooms.js           hard-coded room types and nightly rates per property
-  lib/useAvailability.js React hook: rooms for a search, grouped by property
+  lib/rooms.js           hard-coded room types, nightly rates and photos (`images`, cover first) per property
   lib/motion.js          all GSAP / ScrollTrigger / SplitText animation (lazy chunk)
   lib/loadMotion.js      loads motion.js only when prefers-reduced-motion allows it
   components/            one component per section

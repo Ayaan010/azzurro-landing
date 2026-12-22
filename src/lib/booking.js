@@ -71,8 +71,7 @@ export const formatAUD = (cents) => {
   return (c % 100 ? AUD_CENTS : AUD_WHOLE).format(c / 100);
 };
 
-// ponytail: fixed snapshot instead of the live availability API (GitHub Pages can't proxy it, and it has no CORS).
-// Every room shows for any dates; the real availability and final price are on azzurrohotels.com before payment.
+// ponytail: hard-coded rates (rooms.js), the same for every date. azzurrohotels.com shows the real price before payment.
 /** Rooms and rates for one property, cheapest first, with the stay total for these dates. */
 export function roomsFor(slug, { checkIn, checkOut }) {
   const nights = nightsBetween(checkIn, checkOut);

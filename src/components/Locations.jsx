@@ -1,32 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { PROPERTIES } from '../lib/data.js';
-import { defaultSearch, formatAUD, formatStay, validateSearch } from '../lib/booking.js';
-import { useAvailability } from '../lib/useAvailability.js';
+import { defaultSearch, formatAUD, formatStay, roomsFor, validateSearch } from '../lib/booking.js';
 import { Img } from './Img.jsx';
 import { Icon } from './Icon.jsx';
 
 /** The three properties, each with a "from" price (lib/rooms.js) for the visitor's dates (or tonight). */
 export function Locations({ search, today, onPick }) {
-  const scope = useRef(null);
-  const [near, setNear] = useState(false);
-
-  // Only ask for prices once the section is about to be seen.
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '600px 0px' });
-    io.observe(scope.current);
-    return () => io.disconnect();
-  }, []);
-
   const dateErrors = today ? validateSearch({ ...search, property: 'any', guests: '1' }, today) : { checkIn: 'not ready' };
   const datesValid = !dateErrors.checkIn && !dateErrors.checkOut;
   const { checkIn, checkOut } = datesValid ? search : defaultSearch(today || undefined);
-  const priceQuery = useMemo(() => (near && today ? { property: 'any', checkIn, checkOut, guests: '1' } : null), [near, today, checkIn, checkOut]);
-  const { groups } = useAvailability(priceQuery);
   const isTonight = checkIn === today && checkOut === defaultSearch(today).checkOut;
 
 
   return (
-    <section className="locations" id="locations" ref={scope} aria-labelledby="locations-title">
+    <section className="locations" id="locations" aria-labelledby="locations-title">
       <div className="wrap">
         <header className="section-head">
           <p className="eyebrow" data-reveal>
@@ -37,8 +23,8 @@ export function Locations({ search, today, onPick }) {
           </h2>
         </header>
         {PROPERTIES.map((p, i) => {
-          const group = groups.find((g) => g.slug === p.slug);
-          const from = group?.rooms[0]?.perNight;
+          // Dates are only known on the client (Sydney "today"), so the price line fills in after hydration.
+          const from = today ? roomsFor(p.slug, { checkIn, checkOut })[0]?.perNight : null;
           return (
             <article className="loc" key={p.slug} aria-labelledby={`loc-${p.slug}`}>
               <div className="loc__media">

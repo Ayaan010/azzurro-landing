@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { todayInSydney, searchFromParams, validateSearch, attribution, addDays } from './lib/booking.js';
+import { todayInSydney, searchFromParams, validateSearch, attribution, addDays, defaultSearch } from './lib/booking.js';
 import { loadMotion } from './lib/loadMotion.js';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
@@ -58,7 +58,8 @@ export default function App() {
     setToday(t);
     setUtm(attribution(params));
     setValues(initial);
-    if (params.has('checkIn') && params.has('checkOut') && !Object.keys(validateSearch(initial, t)).length) setQuery(initial);
+    // Rooms are always on show: the link's search if it's valid, otherwise tonight at every location.
+    setQuery(Object.keys(validateSearch(initial, t)).length ? defaultSearch(t) : initial);
   }, []);
 
   const runSearch = useCallback(
