@@ -43,8 +43,8 @@ src/
   lib/motion.js          all GSAP / ScrollTrigger / SplitText animation (lazy chunk)
   lib/loadMotion.js      loads motion.js only when prefers-reduced-motion allows it
   components/            one component per section
-  components/Hero.jsx    slider state: autoplay (driven by the progress bar's CSS animation, so pausing is exact),
-                         pause button, prev/next, location in the form shows that property; holds while the form is in use
+  components/Hero.jsx    location slider: numbered tabs whose progress line drives autoplay (a CSS animation, so pausing
+                         is exact), pause button, letter-by-letter title; its button searches the location on screen
   components/HeroCurtain.jsx  Three.js renderer for the slider's curtain transitions (lazy chunk)
   App.jsx                search state, URL sync, scroll/focus to results
 scripts/images.mjs       sharp: responsive WebP sizes + images.json (dimensions for zero layout shift)

@@ -4,6 +4,7 @@ import { useAvailability } from './lib/useAvailability.js';
 import { loadMotion } from './lib/loadMotion.js';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
+import { BookingForm } from './components/BookingForm.jsx';
 import { Results } from './components/Results.jsx';
 import { Included } from './components/Included.jsx';
 import { Ticker } from './components/Ticker.jsx';
@@ -109,7 +110,12 @@ export default function App() {
       <a className="skip" href="#book">Skip to booking</a>
       <Header />
       <main>
-        <Hero values={values} errors={errors} today={today} formRef={formRef} onChange={updateField} onSubmit={() => runSearch(values)} />
+        <Hero onBook={searchProperty} />
+        <section className="book-band" aria-label="Dates and guests">
+          <div className="wrap">
+            <BookingForm values={values} errors={errors} today={today} onChange={updateField} onSubmit={() => runSearch(values)} formRef={formRef} />
+          </div>
+        </section>
         <Ticker />
         {query && (
           <Results

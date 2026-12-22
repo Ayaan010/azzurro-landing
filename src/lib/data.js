@@ -139,14 +139,44 @@ export const FAQ = [
   { q: 'Are there house rules I should know?', a: 'No smoking on the premises or within 10 metres of the property, no alcohol brought or consumed on the premises, and no pets.' },
 ];
 
-// Hero slider. Slides with a slug are shown when that location is picked in the booking form.
+// Hero tabs. Text repeats verified facts from PROPERTIES; the button searches the slide’s slug.
 export const HERO_SLIDES = [
-  { image: 'hero', caption: 'Harbour-view rooms', place: 'Potts Point', alt: 'Sydney Harbour Bridge at dusk, seen through a window beside a rattan mirror' },
-  { image: 'pod', caption: 'A privacy curtain on every pod', place: 'All locations', alt: 'Bunk pods with dark privacy curtains in an Azzurro pod room' },
-  { image: 'potts-point', slug: 'potts-point', caption: 'Potts Point', place: '141–143 Victoria Street', alt: 'Pod room at Azzurro Potts Point' },
-  { image: 'central-sydney', slug: 'central-sydney', caption: 'Central Sydney', place: 'Surry Hills', alt: 'Pod room at Azzurro Central Sydney' },
-  { image: 'darling-harbour', slug: 'darling-harbour', caption: 'Darling Harbour', place: 'Pyrmont', alt: 'Pod room at Azzurro Darling Harbour' },
-  { image: 'bathroom', caption: 'Cleaned every day', place: 'Shared bathrooms', alt: 'Clean shared bathroom with marble-look tiles' },
+  {
+    image: 'hero',
+    slug: 'any',
+    tab: 'All locations',
+    title: 'Azzurro',
+    kicker: 'Three Sydney locations',
+    text: 'Curtained pods, female-only rooms and private rooms in Potts Point, Surry Hills and Pyrmont. Live prices, taxes included.',
+    alt: 'Sydney Harbour Bridge at dusk, seen through a window beside a rattan mirror',
+  },
+  {
+    image: 'potts-point',
+    slug: 'potts-point',
+    tab: 'Potts Point',
+    title: 'Potts Point',
+    kicker: '141–143 Victoria Street',
+    text: 'Harbour-view pods, singles and private rooms, a female-only pod room and a full guest kitchen.',
+    alt: 'Pod room at Azzurro Potts Point',
+  },
+  {
+    image: 'central-sydney',
+    slug: 'central-sydney',
+    tab: 'Central Sydney',
+    title: 'Central Sydney',
+    kicker: 'Surry Hills',
+    text: 'A female-only pod room with en-suite, pod twins and private rooms, laundry access and luggage storage.',
+    alt: 'Pod room at Azzurro Central Sydney',
+  },
+  {
+    image: 'darling-harbour',
+    slug: 'darling-harbour',
+    tab: 'Darling Harbour',
+    title: 'Darling Harbour',
+    kicker: 'Pyrmont',
+    text: 'Pod rooms for 4, 6 or 8 guests, with en-suite pod rooms available.',
+    alt: 'Pod room at Azzurro Darling Harbour',
+  },
 ];
 
 // Scrolling strip under the hero: verified inclusions only.

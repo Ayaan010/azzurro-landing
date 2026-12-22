@@ -27,12 +27,7 @@ function heroEntrance() {
     );
   }
   gsap.from('.hero__slide.is-active img', { scale: 1.35, duration: 2.4, ease: 'expo.out', delay: at + 0.15, clearProps: 'transform' });
-  SplitText.create('.hero__title', {
-    type: 'lines',
-    mask: 'lines',
-    autoSplit: true,
-    onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 1.2, stagger: 0.1, ease: 'expo.out', delay: at + (curtain ? 0.2 : 0.75) }),
-  });
+  gsap.from('.hero__char', { yPercent: 115, duration: 1.2, stagger: 0.045, ease: 'expo.out', delay: at + (curtain ? 0.2 : 0.75), clearProps: 'transform' });
   gsap.from('[data-intro]', { autoAlpha: 0, y: 30, duration: 1, stagger: 0.1, delay: at + (curtain ? 0.45 : 1), ease: 'power3.out' });
 }
 
