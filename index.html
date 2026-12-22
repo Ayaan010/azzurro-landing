@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sydney Pod Hotel &amp; Hostel: Private Curtained Pods | Azzurro</title>
+    <meta name="description" content="Curtained pods, female-only and private rooms in Potts Point, Surry Hills and Pyrmont. Live prices with taxes included. Book direct with Azzurro." />
+    <meta name="theme-color" content="#F6F1E9" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Azzurro Hotels" />
+    <meta property="og:title" content="Sleep behind your own curtain, in the heart of Sydney." />
+    <meta property="og:description" content="Curtained pod stays in Potts Point, Surry Hills and Pyrmont. See live prices and book direct." />
+    <meta property="og:image" content="https://cdn.azzurrohostels.com/images/1.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="https://www.azzurrohotels.com/icon" />
+    <link rel="dns-prefetch" href="https://h-img1.cloudbeds.com" />
+    <link rel="dns-prefetch" href="https://h-img2.cloudbeds.com" />
+    <link rel="dns-prefetch" href="https://h-img3.cloudbeds.com" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/img/hero-800.webp"
+      imagesrcset="/img/hero-480.webp 480w, /img/hero-800.webp 800w, /img/hero-1200.webp 1200w, /img/hero-1600.webp 1600w, /img/hero-1920.webp 1920w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <script>
+      // Opening curtain: once per visit, never for reduced motion. It starts on the first painted frame so a slow
+      // first paint can't swallow it. The hero is held hidden ("intro") just long enough for the app to animate it
+      // in; if the app is slow, everything is shown as is.
+      (function (d) {
+        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+        var seen;
+        try {
+          seen = sessionStorage.getItem('azzurro-curtain');
+          sessionStorage.setItem('azzurro-curtain', '1');
+        } catch (e) {}
+        if (!seen) d.classList.add('curtain-on');
+        d.classList.add('intro');
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            window.__curtainStart = performance.now();
+            d.classList.add('curtain-go');
+            setTimeout(function () { d.classList.remove('intro'); }, seen ? 1200 : 1000);
+          });
+        });
+      })(document.documentElement);
+    </script>
+    <style>
+      /* Opening curtain: plain CSS so it runs from the first frame without waiting for the app.
+         Longhand animation properties on purpose: the CSS minifier drops an "animation" shorthand that has no name. */
+      .curtain { display: none; }
+      .curtain-on .curtain { display: block; position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+      .curtain__panel { position: absolute; top: 0; bottom: 0; width: 50.5%; display: flex; background: #173f8f; will-change: transform; }
+      .curtain__panel--left { left: 0; transform-origin: 0 0; }
+      .curtain__panel--right { right: 0; transform-origin: 100% 0; }
+      .curtain__panel i { flex: 1; background: #1b4aa6; box-shadow: inset -3px 0 0 rgba(6, 18, 46, 0.3); }
+      .curtain__panel i:nth-child(odd) { flex: 1.3; background: #163f8e; }
+      .curtain__panel i:nth-child(3n) { flex: 0.8; background: #1e52b6; }
+      .curtain__brand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; color: #f6f1e9; font: 400 clamp(64px, 10vw, 140px)/1 'Instrument Serif', Georgia, serif; }
+      .curtain__brand span { color: #ff5c7a; }
+      .curtain__brand small { margin-top: 18px; font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.82; }
+      .curtain-go .curtain .curtain__panel { animation-duration: 2.1s; animation-timing-function: cubic-bezier(0.77, 0, 0.18, 1); animation-fill-mode: both; }
+      .curtain-go .curtain .curtain__panel--left { animation-name: curtain-left; }
+      .curtain-go .curtain .curtain__panel--right { animation-name: curtain-right; }
+      .curtain-go .curtain__brand { animation-name: curtain-brand; animation-duration: 2.1s; animation-timing-function: ease; animation-fill-mode: both; }
+      .curtain-on.curtain-go .curtain { animation-name: curtain-done; animation-duration: 0.01s; animation-delay: 2.1s; animation-fill-mode: forwards; }
+      @keyframes curtain-left { 0%, 28% { transform: translateX(0) scaleX(1) skewX(0deg); } 74% { transform: translateX(0) scaleX(0.14) skewX(4deg); } 100% { transform: translateX(-101%) scaleX(0.14) skewX(0deg); } }
+      @keyframes curtain-right { 0%, 28% { transform: translateX(0) scaleX(1) skewX(0deg); } 74% { transform: translateX(0) scaleX(0.14) skewX(-4deg); } 100% { transform: translateX(101%) scaleX(0.14) skewX(0deg); } }
+      @keyframes curtain-brand { 0% { opacity: 0; transform: translateY(14px); } 10%, 24% { opacity: 1; transform: none; } 36%, 100% { opacity: 0; transform: translateY(-10px); } }
+      @keyframes curtain-done { to { visibility: hidden; } }
+    </style>
+  </head>
+  <body>
+    <div class="curtain" aria-hidden="true">
+      <div class="curtain__panel curtain__panel--left"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="curtain__panel curtain__panel--right"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="curtain__brand">Azzurro<span>.</span><small>Sydney pod hotels</small></p>
+    </div>
+    <div id="root"><!--app--></div>
+    <noscript><p class="noscript">Live prices need JavaScript. You can still <a href="https://www.azzurrohotels.com/locations">book on azzurrohotels.com</a>.</p></noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
