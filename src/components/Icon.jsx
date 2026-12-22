@@ -20,13 +20,15 @@ const PATHS = {
   play: 'M8 5l11 7-11 7z',
   close: 'M6 6l12 12M18 6 6 18',
   minus: 'M5 12h14',
+  check: 'M5 12.5l4.5 4.5L19 7',
   plus: 'M12 5v14M5 12h14',
 };
 
-export function Icon({ name, size = 20, ...rest }) {
+/** `draw`: normalises the path length to 1 so CSS can draw the line in with stroke-dashoffset. */
+export function Icon({ name, size = 20, draw = false, ...rest }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
-      <path d={PATHS[name]} />
+      <path d={PATHS[name]} pathLength={draw ? 1 : undefined} />
     </svg>
   );
 }

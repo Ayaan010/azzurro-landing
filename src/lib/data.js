@@ -75,14 +75,26 @@ export const LINKS = {
 export const RATING = { score: '4.7', outOf: '5', source: 'Google' };
 
 export const INCLUDED = [
-  { icon: 'curtain', title: 'Privacy curtains on pods', text: 'Close the curtain and the bed is yours. Charging points sit right next to it.' },
+  {
+    icon: 'curtain',
+    title: 'Privacy curtains on pods',
+    text: 'Close the curtain and the bed is yours. Charging points sit right next to it.',
+    image: 'pod',
+    alt: 'Bunk pods with dark privacy curtains in an Azzurro pod room',
+  },
   { icon: 'climate', title: 'Air conditioning and heating', text: 'Air conditioner and heater at every Azzurro property.' },
   { icon: 'wifi', title: 'Free Wi-Fi', text: 'Across every Azzurro property.' },
-  { icon: 'clean', title: 'Daily cleaning', text: 'Daily cleaning included. Shared bathrooms always stocked with toilet paper.' },
+  {
+    icon: 'clean',
+    title: 'Daily cleaning',
+    text: 'Daily cleaning included. Shared bathrooms always stocked with toilet paper.',
+    image: 'bathroom',
+    alt: 'Clean shared bathroom with marble-look tiles at Azzurro',
+  },
   { icon: 'kitchen', title: 'Shared kitchen', text: 'Equipped with everything you need to cook your own meals.' },
   { icon: 'bag', title: 'Luggage storage', text: 'Arrive before 3pm? Leave your bags and use the common area while you wait.' },
   { icon: 'dinner', title: 'Dinner every night', text: 'Prepared by our chef and included in every booking. Tell us by 4pm if you’re joining.' },
-  { icon: 'chat', title: 'Help on WhatsApp, 24/7', text: 'Message the team any time before or during your stay.' },
+  { icon: 'chat', title: 'Help on WhatsApp, 24/7', text: 'Message the team any time before or during your stay.', whatsapp: true },
 ];
 
 export const GOOD_TO_KNOW = [

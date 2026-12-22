@@ -32,18 +32,25 @@
       // is slow, everything is shown as is.
       (function (d) {
         var nav = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
-        // A refresh starts again from the top, like a fresh visit, and drops any #section from the address. Chrome
-        // decides whether to restore the old position from the setting saved as the page is left, so it's set then:
-        // leaving through a link to another site (the booking page) keeps the usual restore, so Back lands where the
-        // visitor was; anything else, a refresh included, starts from the top.
-        var leftAt = 0;
-        addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[href]');
-          if (a && a.origin !== location.origin && a.target !== '_blank' && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) leftAt = Date.now();
-        }, true);
+        // A refresh starts again from the top, like a fresh visit, and drops any #section from the address. The
+        // browser's own restore is off (Chrome reads the setting saved as the page is left, so it's set then); instead
+        // Back from another page (the booking site) returns to the saved place, held while the rooms list renders
+        // after load, until the visitor scrolls. A page served from the back/forward cache needs none of this.
         addEventListener('pagehide', function () {
-          if ('scrollRestoration' in history) history.scrollRestoration = Date.now() - leftAt < 5000 ? 'auto' : 'manual';
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          try { sessionStorage.setItem('azzurro-y', String(Math.round(scrollY))); } catch (e) {}
         });
+        if (nav === 'back_forward' && 'ResizeObserver' in window) {
+          var y = 0;
+          try { y = +sessionStorage.getItem('azzurro-y') || 0; } catch (e) {}
+          if (y) addEventListener('load', function () {
+            var hold = new ResizeObserver(function () { scrollTo(0, y); });
+            var stop = function () { hold.disconnect(); };
+            hold.observe(document.body);
+            ['wheel', 'touchstart', 'keydown'].forEach(function (t) { addEventListener(t, stop, { once: true, passive: true }); });
+            setTimeout(stop, 2500);
+          });
+        }
         if (nav === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
         if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
         var back = nav === 'back_forward';

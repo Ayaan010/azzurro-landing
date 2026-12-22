@@ -1314,17 +1314,19 @@ html:has(.header:not(.is-hidden)) .results__bar {
   margin-top: 18px;
 }
 
-/* What's included */
+/* What's included: a rail of large cards (swiped, or driven by the page scroll on large screens), then the facts */
 
 .included {
+  --rail-pad: calc(max(0px, (100vw - var(--max)) / 2) + var(--pad));
   position: relative;
   overflow: hidden;
-  padding: var(--section) 0;
+  padding-bottom: var(--section);
   background: var(--night);
   color: var(--paper);
 }
-.included .wrap {
+.included__pin {
   position: relative;
+  padding-top: var(--section);
 }
 .included__word {
   position: absolute;
@@ -1338,6 +1340,22 @@ html:has(.header:not(.is-hidden)) .results__bar {
   color: rgba(246, 241, 233, 0.045);
   pointer-events: none;
   user-select: none;
+}
+.included__head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+}
+.included .eyebrow {
+  color: rgba(246, 241, 233, 0.8);
+}
+.included__head h2 {
+  max-width: 15ch;
+  margin-top: 16px;
+  font-size: clamp(40px, 5vw, 76px);
 }
 .included__title em {
   position: relative;
@@ -1354,107 +1372,306 @@ html:has(.header:not(.is-hidden)) .results__bar {
   transform: scaleX(var(--underline, 1));
   transform-origin: left;
 }
-.included .eyebrow {
-  color: rgba(246, 241, 233, 0.72);
+.included__lede {
+  max-width: 34ch;
+  font-size: clamp(16px, 1.3vw, 19px);
+  color: rgba(246, 241, 233, 0.82);
 }
-.included h2 em {
-  color: #ffb3c1;
-}
-.included__list {
-  display: grid;
-  grid-template-columns: 1fr;
-  column-gap: 40px;
-  margin-top: clamp(48px, 6vw, 80px);
-}
-.included__item,
-.included__fact {
-  --rule: 1;
+
+.included__rail {
   position: relative;
+  margin-top: clamp(32px, 4vw, 52px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rail-pad);
+  scrollbar-width: none;
 }
-.included__item {
-  padding: 26px 0 38px;
+.included__rail::-webkit-scrollbar {
+  display: none;
 }
-.included__item::before,
-.included__fact::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--line-light);
-  transform: scaleX(var(--rule));
-  transform-origin: left;
-  transition: background-color 0.4s;
+.included__rail:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: -2px;
 }
-.included__item svg {
-  transition:
-    transform 0.6s var(--ease),
-    color 0.3s;
+/* Driven by the page scroll (lib/motion.js): no snapping or manual sideways scrolling to fight it. */
+.included__rail.is-driven {
+  overflow-x: hidden;
+  scroll-snap-type: none;
 }
-.included__item h3 {
-  transition: transform 0.5s var(--ease);
+.included__track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  padding-inline: var(--rail-pad);
 }
-.included__item:hover::before {
-  background: #ffb3c1;
+
+.perk {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(82vw, 400px);
+  height: clamp(420px, 60svh, 520px);
+  padding: 26px;
+  overflow: hidden;
+  border-radius: 20px;
+  scroll-snap-align: start;
 }
-.included__item:hover svg {
-  color: #ffb3c1;
-  transform: translateY(-4px) rotate(-8deg);
+.perk--azure {
+  background: var(--azure);
+  color: #fff;
 }
-.included__item:hover h3 {
-  transform: translateX(6px);
+.perk--paper {
+  background: var(--paper);
+  color: var(--ink);
 }
-.included__list h3 {
-  margin: 16px 0 8px;
-  font-size: 19px;
+.perk--deep {
+  background: #1a2c4a;
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-light);
+}
+.perk--photo {
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.perk__num {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
-.included__list p {
-  font-size: 15.5px;
-  color: rgba(246, 241, 233, 0.74);
+.perk--photo .perk__num {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 17, 31, 0.6);
+  color: #fff;
+  opacity: 1;
 }
-.included__know {
-  display: grid;
-  gap: 32px;
-  margin-top: clamp(56px, 7vw, 96px);
-  padding-top: 40px;
-  border-top: 1px solid var(--line-light);
+.perk__icon {
+  margin: auto 0;
+  stroke-width: 1.1;
+  transition: transform 0.6s var(--ease);
 }
-.included__know h3 {
+.perk--paper .perk__icon {
+  color: var(--cta);
+}
+.perk--deep .perk__icon {
+  color: #a9c2ff;
+}
+.perk:hover .perk__icon {
+  transform: rotate(-6deg) scale(1.06);
+}
+.perk__media {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.perk__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+.perk.is-in:hover .perk__media img,
+.included:not(.included--ready) .perk:hover .perk__media img {
+  transform: scale(1.05);
+}
+.perk--photo .perk__body {
+  padding: 22px 26px 26px;
+}
+.perk__body h3 {
   font-family: var(--serif);
-  font-size: clamp(32px, 3.4vw, 48px);
+  font-size: clamp(30px, 2.4vw, 38px);
   font-weight: 400;
   line-height: 1.02;
 }
-.included__know dl {
+.perk__body p {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0.86;
+}
+.perk__cta {
+  margin-top: 18px;
+}
+
+/* Entrances, once JavaScript can show them again: the card itself always shows (so the next one peeks in on
+   phones); its photo settles, its icon draws and its text follows as it comes into view. */
+.included--ready .perk__media img {
+  transform: scale(1.12);
+}
+.included--ready .perk.is-in .perk__media img {
+  transform: none;
+}
+.included--ready .perk__icon path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--ease) 0.2s;
+}
+.included--ready .perk.is-in .perk__icon path {
+  stroke-dashoffset: 0;
+}
+.included--ready .perk__body > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s var(--ease) 0.3s,
+    transform 0.8s var(--ease) 0.3s;
+}
+.included--ready .perk__body > :nth-child(2) {
+  transition-delay: 0.4s;
+}
+.included--ready .perk__body > :nth-child(3) {
+  transition-delay: 0.5s;
+}
+.included--ready .perk.is-in .perk__body > * {
+  opacity: 1;
+  transform: none;
+}
+
+.included__progress {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.included__count {
+  min-width: 72px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(246, 241, 233, 0.7);
+}
+.included__count span {
+  display: inline-block;
+  color: var(--paper);
+  animation: tick 0.4s var(--ease);
+}
+.included__bar {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line-light);
+}
+.included__bar i {
+  display: block;
+  height: 100%;
+  background: #a9c2ff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.included__arrows {
+  display: none;
+  gap: 8px;
+}
+.included__arrows button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(246, 241, 233, 0.4);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.included__arrows button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (min-width: 640px) {
+  .included__arrows {
+    display: flex;
+  }
+}
+
+/* Large screens pin this part while the cards slide, so it has to fit on one screen. */
+@media (min-width: 1000px) and (min-height: 700px) {
+  .included__pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    padding-block: calc(var(--header) + 16px) 28px;
+  }
+  .perk {
+    height: clamp(380px, 52svh, 500px);
+  }
+}
+
+/* Good to know: an itemised list, so nothing about the price is a surprise */
+.included__know {
   display: grid;
-  gap: 8px 40px;
+  gap: 28px;
+  margin-top: clamp(80px, 10vw, 140px);
 }
-.included__fact {
-  padding: 18px 0 14px;
+.included__know-title {
+  font-family: var(--serif);
+  font-size: clamp(38px, 4vw, 60px);
+  font-weight: 400;
+  line-height: 1;
 }
-.included__know dt {
+.ledger__row {
+  --rule: 1;
+  display: grid;
+  gap: 6px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line-light);
+}
+.ledger dt {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #ffb3c1;
 }
-.included__know dd {
-  margin-top: 6px;
-  color: rgba(246, 241, 233, 0.86);
+.ledger dd {
+  font-size: 17px;
+  color: rgba(246, 241, 233, 0.9);
 }
-@media (min-width: 640px) {
-  .included__list,
-  .included__know dl {
-    grid-template-columns: repeat(2, 1fr);
+@media (min-width: 760px) {
+  .ledger__row {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 14px 0;
+    border-top: 0;
+  }
+  .ledger dt {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 18px;
+    white-space: nowrap;
+  }
+  /* Dotted leader from the label to its value. */
+  .ledger dt::after {
+    content: '';
+    flex: 1;
+    min-width: 40px;
+    border-bottom: 2px dotted rgba(246, 241, 233, 0.32);
+    transform: scaleX(var(--rule));
+    transform-origin: left;
+  }
+  .ledger dd {
+    max-width: 58%;
+    text-align: right;
   }
 }
 @media (min-width: 1000px) {
-  .included__list {
-    grid-template-columns: repeat(4, 1fr);
-  }
   .included__know {
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 64px;
   }
 }
 
@@ -1747,8 +1964,8 @@ html:has(.header:not(.is-hidden)) .results__bar {
 .final__title {
   max-width: 12ch;
   margin-top: 18px;
-  font-size: clamp(50px, 7vw, 116px);
-  line-height: 0.92;
+  font-size: clamp(48px, 6vw, 100px);
+  line-height: 1.02; /* room for descenders inside the word masks of the entrance */
 }
 .final__title em {
   color: #a9c2ff;

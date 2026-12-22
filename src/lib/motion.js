@@ -59,59 +59,35 @@ function reveals() {
   });
 }
 
-// "What you're paying for": the heading rises word by word and "every" is underlined; each amenity
-// builds itself (rule draws across, icon draws its own lines, text follows); facts slide in under drawn rules.
-// A giant "included" drifts behind the whole section with the scroll.
+// "What you're paying for": the heading rises word by word and "All of this" is underlined, then the price block
+// follows; the facts list draws its dotted leaders in row by row. The bill's lines tick themselves in (CSS, as they
+// come into view).
 function included() {
   const section = document.querySelector('.included');
-  if (!section) return;
-
-  gsap.fromTo(
-    '.included__word',
-    { xPercent: 6 },
-    { xPercent: -28, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } },
-  );
-
-  if (section.getBoundingClientRect().top < window.innerHeight) return; // already on screen at load: leave it still
+  if (!section || section.getBoundingClientRect().top < window.innerHeight) return; // already on screen at load: leave it still
 
   const title = SplitText.create('.included__title', { type: 'words', mask: 'words' });
   gsap
-    .timeline({ scrollTrigger: { trigger: '.included .section-head', start: 'top 85%', once: true } })
+    .timeline({ scrollTrigger: { trigger: '.included__aside', start: 'top 80%', once: true } })
     .from('.included .eyebrow', { autoAlpha: 0, y: 16, duration: 0.6, ease: 'power3.out' })
     .from(title.words, { yPercent: 115, duration: 1, stagger: 0.06, ease: 'expo.out' }, 0.1)
-    .fromTo('.included__title em', { '--underline': 0 }, { '--underline': 1, duration: 0.9, ease: 'power3.inOut' }, '-=0.35');
-
-  const items = gsap.utils.toArray('.included__item');
-  gsap.set(items, { '--rule': 0 });
-  gsap.set('.included__item path', { drawSVG: '0%' });
-  gsap.set('.included__item h3, .included__item p', { autoAlpha: 0, y: 18 });
-  ScrollTrigger.batch(items, {
-    start: 'top 88%',
-    once: true,
-    onEnter: (batch) =>
-      batch.forEach((item, i) =>
-        gsap
-          .timeline({ delay: i * 0.12 })
-          .to(item, { '--rule': 1, duration: 0.9, ease: 'power3.inOut' })
-          .to(item.querySelectorAll('path'), { drawSVG: '100%', duration: 1.2, ease: 'power2.inOut' }, 0.15)
-          .to(item.querySelectorAll('h3, p'), { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, 0.35),
-      ),
-  });
+    .fromTo('.included__title em', { '--underline': 0 }, { '--underline': 1, duration: 0.9, ease: 'power3.inOut' }, '-=0.35')
+    .from('.included__lede, .included__price > *', { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.5);
 
   const know = SplitText.create('.included__know-title', { type: 'lines', mask: 'lines' });
   gsap.from(know.lines, { yPercent: 110, duration: 1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.included__know', start: 'top 85%', once: true } });
 
-  const facts = gsap.utils.toArray('.included__fact');
-  gsap.set(facts, { '--rule': 0 });
-  gsap.set('.included__fact dt, .included__fact dd', { autoAlpha: 0, x: -18 });
-  ScrollTrigger.batch(facts, {
+  const rows = gsap.utils.toArray('.ledger__row');
+  gsap.set(rows, { '--rule': 0 });
+  gsap.set('.ledger dt, .ledger dd', { autoAlpha: 0, y: 12 });
+  ScrollTrigger.batch(rows, {
     start: 'top 92%',
     once: true,
     onEnter: (batch) =>
       gsap
         .timeline()
-        .to(batch, { '--rule': 1, duration: 0.8, stagger: 0.08, ease: 'power3.inOut' })
-        .to(batch.flatMap((f) => [...f.children]), { autoAlpha: 1, x: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 0.2),
+        .to(batch.flatMap((r) => [...r.children]), { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out' })
+        .to(batch, { '--rule': 1, duration: 0.9, stagger: 0.08, ease: 'power3.inOut' }, 0.1),
   });
 }
 
